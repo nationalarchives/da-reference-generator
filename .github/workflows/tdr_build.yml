@@ -3,14 +3,35 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        description: 'Environment'
+        required: true
+        options:
+          - intg
+          - staging
+          - prod
+          - dev
+          - drdev
+        default: 'drdev'
+      snapshot:
+        description: 'Build a dev snapshot from the current branch instead of the next release version'
+        type: boolean
+        required: false
+        default: false
 jobs:
   pre-deploy:
-    uses: nationalarchives/tdr-github-actions/.github/workflows/lambda_build.yml@1c56dd1e838340ab53c7dc55dbbb974a062a6ae9 # v0.0.6
+    uses: nationalarchives/tdr-github-actions/.github/workflows/lambda_build.yml@714115ab533f9f6b0b4fed5a4293e9d57c2b89d8 # v0.0.6
     with:
       lambda-name: reference-generator
       repo-name: da-reference-generator
       artifact-name: reference-generator
       java-version: ${{vars.TDR_JAVA_RUNTIME}}
+      snapshot: ${{ inputs.snapshot }}
+      environment: ${{ inputs.environment }}
+      account-regional-code-bucket: true
       build-command: |
         sbt assembly
     secrets:
@@ -23,7 +44,8 @@ jobs:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           persist-credentials: false
-      - run: gh workflow run tdr_deploy.yml -f environment=intg -f to-deploy="${NEXT_VERSION}"
+      - run: gh workflow run tdr_deploy.yml --f environment=drdev -f to-deploy="${NEXT_VERSION}" -f workflow-ref="${WORKFLOW_REF}"
         env:
           GITHUB_TOKEN: ${{ secrets.TDR_WORKFLOW_PAT }}
           NEXT_VERSION: ${{ needs.pre-deploy.outputs.next-version }}
+          WORKFLOW_REF: ${{ github.ref_name }}

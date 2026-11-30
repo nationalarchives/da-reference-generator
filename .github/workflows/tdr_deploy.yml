@@ -21,31 +21,32 @@ permissions:
   id-token: write
   contents: write
 jobs:
-  apply:
-    uses: nationalarchives/tdr-github-actions/.github/workflows/terraform_apply.yml@1c56dd1e838340ab53c7dc55dbbb974a062a6ae9 # v0.0.6
-    with:
-      repo-name: da-reference-generator
-      environment: ${{ github.event.inputs.environment }}
-      working-directory: 'terraform'
-      update-tag: false
-      terraform-version: 1.12.2
-    secrets:
-      MANAGEMENT_ACCOUNT: ${{ secrets.TDR_MANAGEMENT_ACCOUNT }}
-      WORKFLOW_PAT: ${{ secrets.TDR_WORKFLOW_PAT }}
-      ACCOUNT_NUMBER: ${{ secrets.TDR_ACCOUNT_NUMBER }}
-      SLACK_WEBHOOK: ${{ secrets.TDR_SLACK_WEBHOOK }}
-      INTG_ACCOUNT_NUMBER: ${{ secrets.TDR_INTG_ACCOUNT_NUMBER }}
-      STAGING_ACCOUNT_NUMBER: ${{ secrets.TDR_STAGING_ACCOUNT_NUMBER }}
-      PROD_ACCOUNT_NUMBER: ${{ secrets.TDR_PROD_ACCOUNT_NUMBER }}
+#  apply:
+#    uses: nationalarchives/tdr-github-actions/.github/workflows/terraform_apply.yml@1c56dd1e838340ab53c7dc55dbbb974a062a6ae9 # v0.0.6
+#    with:
+#      repo-name: da-reference-generator
+#      environment: ${{ github.event.inputs.environment }}
+#      working-directory: 'terraform'
+#      update-tag: false
+#      terraform-version: 1.12.2
+#    secrets:
+#      MANAGEMENT_ACCOUNT: ${{ secrets.TDR_MANAGEMENT_ACCOUNT }}
+#      WORKFLOW_PAT: ${{ secrets.TDR_WORKFLOW_PAT }}
+#      ACCOUNT_NUMBER: ${{ secrets.TDR_ACCOUNT_NUMBER }}
+#      SLACK_WEBHOOK: ${{ secrets.TDR_SLACK_WEBHOOK }}
+#      INTG_ACCOUNT_NUMBER: ${{ secrets.TDR_INTG_ACCOUNT_NUMBER }}
+#      STAGING_ACCOUNT_NUMBER: ${{ secrets.TDR_STAGING_ACCOUNT_NUMBER }}
+#      PROD_ACCOUNT_NUMBER: ${{ secrets.TDR_PROD_ACCOUNT_NUMBER }}
   deploy:
-    needs: apply
-    uses: nationalarchives/tdr-github-actions/.github/workflows/lambda_deploy.yml@1c56dd1e838340ab53c7dc55dbbb974a062a6ae9 # v0.0.6
+#    needs: apply
+    uses: nationalarchives/tdr-github-actions/.github/workflows/lambda_deploy.yml@714115ab533f9f6b0b4fed5a4293e9d57c2b89d8 # v0.0.6
     with:
       lambda-name: reference-generator
       deployment-package: reference-generator.jar
       environment: ${{ github.event.inputs.environment }}
       to-deploy: ${{ github.event.inputs.to-deploy }}
       project: da
+      account-regional-code-bucket: true
     secrets:
       ACCOUNT_NUMBER: ${{ secrets.TDR_ACCOUNT_NUMBER }}
       MANAGEMENT_ACCOUNT: ${{ secrets.TDR_MANAGEMENT_ACCOUNT }}
