@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           persist-credentials: false
-      - run: gh workflow run tdr_deploy.yml --f environment=drdev -f to-deploy="${NEXT_VERSION}" -f workflow-ref="${WORKFLOW_REF}"
+      - run: gh workflow run tdr_deploy.yml -f environment=drdev -f to-deploy="${NEXT_VERSION}" --ref "$WORKFLOW_REF"
         env:
           GITHUB_TOKEN: ${{ secrets.TDR_WORKFLOW_PAT }}
           NEXT_VERSION: ${{ needs.pre-deploy.outputs.next-version }}
