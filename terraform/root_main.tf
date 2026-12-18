@@ -145,6 +145,8 @@ module "reference_generator_api_gateway_private" {
     metrics_enabled    = false,
     data_trace_enabled = false
   }]
+  security_policy      = "SecurityPolicy_TLS13_1_2_PQ_2025_09"
+  endpoint_access_mode = "STRICT"
 }
 
 resource "aws_lambda_permission" "lambda_permissions_public" {
